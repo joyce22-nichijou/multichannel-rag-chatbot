@@ -6,6 +6,7 @@ from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTok
 from docling_core.types.doc import DoclingDocument
 from transformers import AutoTokenizer
 
+from raglab1.parser.reading_order import fix_reading_order
 from raglab1.settings import settings
 
 
@@ -17,6 +18,8 @@ def clean_text(text: str) -> str:
 def chunk_document(json_path: Path, output_path: Path) -> int:
     """Read a Docling JSON, split it into chunks and save them as JSONL. Returns the chunk count."""
     doc = DoclingDocument.load_from_json(json_path)
+    # Docling reads some multi-column pages in the wrong order: re-order them in memory
+    fix_reading_order(doc)
 
     tokenizer = HuggingFaceTokenizer(
         tokenizer=AutoTokenizer.from_pretrained(settings.embed_model_id),
